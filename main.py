@@ -14,6 +14,11 @@ import base64
 import os
 import sys
 
+# The grader runs `python3 -P -s /bot/main.py`: -P keeps this file's own
+# folder off sys.path, so entry_image.py beside it would not import.
+# Put the script's directory back explicitly before importing it.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
 from entry_image import IMAGE_B64
 
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
@@ -35,18 +40,22 @@ def decode_artwork() -> bytes:
 def write_png(data: bytes, out_path: str) -> str:
     with open(out_path, "wb") as f:
         f.write(data)
+    # Pin a world-readable mode regardless of the process umask, so the
+    # sealed scorer can always read the file back.
+    os.chmod(out_path, 0o644)
     return out_path
 
 
 def main() -> int:
     data = decode_artwork()
-    try:
-        os.makedirs("/output", exist_ok=True)
-        out_path = write_png(data, os.path.join("/output", "entry.png"))
-    except OSError:
-        # Grading normally provides /output; keep a local fallback for
-        # running the entry by hand in a plain checkout.
-        out_path = write_png(data, os.path.join(os.getcwd(), "entry.png"))
+    # The gate reads /output/entry.png. MAKEFUN_OUTPUT_DIR only overrides
+    # the directory for local grader-style test runs; it is unset when
+    # grading, so the entry writes to /output and nowhere else. No cwd
+    # fallback: a write outside the output directory would fail the gate
+    # silently, so let any OSError fail loudly instead.
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
+    os.makedirs(out_dir, exist_ok=True)
+    out_path = write_png(data, os.path.join(out_dir, "entry.png"))
     print(f"wrote {out_path} ({len(data)} bytes)")
     return 0
 
