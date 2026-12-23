@@ -6,3 +6,23 @@
 
 Entry for the make.fun competition "Corgi Astronaut Slurping Ramen in Zero Gravity".
 Running `main.py` writes the entry picture to `/output/entry.png`.
+
+One endless noodle has escaped the cup and looped all the way around the
+corgi's helmet like Saturn's ring. The corgi — tiny white-and-orange
+spacesuit, big clear bubble helmet, huge grin, wide sparkling eyes —
+floats weightlessly beside a huge round window overlooking Earth,
+chopsticks in one paw chasing the runaway noodle, the ramen cup clutched
+in the other, while golden broth spheres, narutomaki, green onion rings
+and shrimp drift around it like tiny planets and a halved ramen egg sits
+stuck flat against its visor. Zero gravity is winning; the corgi does
+not care.
+
+## Run it
+
+```sh
+python3 main.py
+```
+
+Stdlib only, fully offline: the Muse Image 2 artwork is embedded as
+base64 JPEG in `entry_image.py` (271,417 bytes, 1024x1024, under the
+1 MiB gate).
